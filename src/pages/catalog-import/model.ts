@@ -8,7 +8,8 @@ import { applyPlan, type ApplyPlan, type ApplyResult } from './lib/apply';
 import type { ImportDefaults, Overrides } from './lib/draft';
 import { fetchBatches, fetchManifest, type BatchInfo, type Manifest } from './lib/manifest';
 import { readStored, resultsKey, writeStored } from './lib/storage';
-import { loadSystem, patchSystem, type SystemData } from './lib/system';
+import { loadSystem, patchSystem, replaceListing, type SystemData } from './lib/system';
+import { createRepriceModel } from './reprice-model';
 
 export type CardFilter = 'pending' | 'warnings' | 'noPrice' | 'done' | 'skipped' | 'error' | 'all';
 
@@ -65,10 +66,12 @@ export const factory = ({ route }: LazyPageFactoryParams) => {
     applyPlan(plan, previous),
   );
 
-  // --- загрузка: список партий и живые данные системы; «Обновить» перечитывает всё
+  const reprice = createRepriceModel({ $system, $rate });
+
+  // --- загрузка: список партий, прайс для переоценки и живые данные системы; «Обновить» перечитывает всё
   sample({
     clock: [authorizedRoute.opened, refreshClicked],
-    target: [loadBatchesFx, loadSystemFx],
+    target: [loadBatchesFx, loadSystemFx, reprice.load],
   });
 
   sample({ clock: loadBatchesFx.doneData, target: $batches });
@@ -146,6 +149,13 @@ export const factory = ({ route }: LazyPageFactoryParams) => {
     fn: (system, output) => patchSystem(system, output),
     target: $system,
   });
+  sample({
+    clock: reprice.listingUpdated,
+    source: $system,
+    filter: (system): system is SystemData => system !== null,
+    fn: (system, listing) => replaceListing(system, listing),
+    target: $system,
+  });
 
   sample({
     clock: skipClicked,
@@ -195,6 +205,7 @@ export const factory = ({ route }: LazyPageFactoryParams) => {
     $plantCatalogs,
     $systemPending: loadSystemFx.pending,
     $manifestPending: loadManifestFx.pending,
+    reprice,
     batchSelected,
     refreshClicked,
     rateChanged,

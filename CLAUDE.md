@@ -422,7 +422,7 @@ bps; первая ступень «от 0» задизейблена и неуд
 - Текст — `RichTextField` с `links` и `headings={false}`: под то, что Telegram умеет показать
   (бэкенд разворачивает списки в «• »/«1. », ссылки оставляет).
 
-## Импорт каталога (только ветка `tools/catalog-import`, в main не уходит)
+## Импорт каталога (только ветка `feat/import`, в main не уходит)
 
 `pages/catalog-import` (`/catalog-import`, роль `SUPER_ADMIN`) — approve партии растений из
 Telegram-канала + прайса. Партию готовит `tools/catalog-import/prepare.py` (Python, Claude Sonnet, rembg) в
@@ -431,7 +431,10 @@ Telegram-канала + прайса. Партию готовит `tools/catalog
 (`lib/apply.ts`: каталог → позиция → галерея позиции → `ACTIVE`, повтор продолжает с упавшего шага).
 Матчинг на карточке — чистые функции `lib/match.ts`/`lib/draft.ts` поверх живых данных (`lib/system.ts`
 грузит все листинги/каталоги разом); правки руками — `$overrides` в модели. Прод из локальной админки —
-через прокси `/prod-api` в `vite.config.ts` (включается `IMPORT_PROXY_TARGET`).
+через прокси `/prod-api` в `vite.config.ts` (включается `IMPORT_PROXY_TARGET`). Себестоимость = **опт** из
+прайса × курс (`costFromUsd`). Вкладка «Опт → себестоимость» (`reprice-model.ts` + `lib/reprice.ts`) переоценивает
+уже залитые позиции по `sku`: прайс берёт из `public/catalog-import/prices.json` (`tools/catalog-import/prices.py`),
+PATCH `costPrice` — очередью по одной позиции.
 
 ## Auth (важно)
 

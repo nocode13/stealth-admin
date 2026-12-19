@@ -128,8 +128,8 @@ def load_price(path: Path) -> dict[str, list[ExcelRow]]:
 def collapse_rows(rows: list[ExcelRow]) -> tuple[list[dict], bool]:
     """Одинаковые строки с разных листов (копия «Лист2 (2)» = «сан») схлопываем в одну.
 
-    Конфликт — когда по одному коду расходятся розница или название: это показываем на карточке.
-    Разный остаток по складам конфликтом не считаем, это нормально.
+    Конфликт — когда по одному коду расходятся опт или название: это показываем на карточке.
+    Разный остаток по складам и разную розницу конфликтом не считаем: себестоимость идёт от опта.
     """
     merged: dict[tuple, dict] = {}
     for row in rows:
@@ -141,8 +141,8 @@ def collapse_rows(rows: list[ExcelRow]) -> tuple[list[dict], bool]:
             merged[key] = row.to_json()
 
     result = list(merged.values())
-    # Строки с розницей — первыми: именно их карточка берёт по умолчанию.
-    result.sort(key=lambda r: r["retailUsd"] is None)
-    retails = {r["retailUsd"] for r in result if r["retailUsd"] is not None}
+    # Строки с оптом — первыми: именно их карточка берёт по умолчанию.
+    result.sort(key=lambda r: r["wholesaleUsd"] is None)
+    wholesales = {r["wholesaleUsd"] for r in result if r["wholesaleUsd"] is not None}
     names = {r["name"].lower() for r in result}
-    return result, len(retails) > 1 or len(names) > 1
+    return result, len(wholesales) > 1 or len(names) > 1

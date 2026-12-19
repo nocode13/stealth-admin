@@ -4,7 +4,7 @@ import { toTiyin } from '@/shared/lib/currency/currency';
 import type { ApplyPlan, CatalogTexts } from './apply';
 import type { ExcelRow, ManifestGroup, ManifestPlant, MatchConfidence } from './manifest';
 import {
-  costFromRetail,
+  costFromUsd,
   defaultCatalog,
   defaultExcelRowIndex,
   defaultListing,
@@ -127,7 +127,7 @@ export const resolveDraft = ({
 
   // --- цена и остаток
   const costPriceSum =
-    overrides.costPriceSum !== undefined ? overrides.costPriceSum : costFromRetail(excelRow?.retailUsd ?? null, rate);
+    overrides.costPriceSum !== undefined ? overrides.costPriceSum : costFromUsd(excelRow?.wholesaleUsd ?? null, rate);
   const stock = overrides.stock ?? Math.max(0, Math.round(excelRow?.stock ?? 0));
 
   // --- тексты и категории нового каталога
@@ -171,7 +171,7 @@ export const resolveDraft = ({
 
   // --- что мешает approve
   if (!sellerId) blockers.push('Выбери продавца');
-  if (costPriceSum === null && excelRow?.retailUsd && !rate) blockers.push('Укажи курс USD');
+  if (costPriceSum === null && excelRow?.wholesaleUsd && !rate) blockers.push('Укажи курс USD');
   else if (!costPriceSum || costPriceSum <= 0) blockers.push('Нет себестоимости — введи вручную');
   if (!group.media.white.length) blockers.push('Нет фото с белым фоном');
   if (catalog.kind === 'new') {

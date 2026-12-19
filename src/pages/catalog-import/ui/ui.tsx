@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components -- createLazyPage требует из модуля страницы экспорт component + createModel */
 import { ReloadOutlined } from '@ant-design/icons';
-import { Alert, Button, Col, Empty, Flex, InputNumber, List, Row, Segmented, Select, Spin, Typography } from 'antd';
+import { Alert, Button, Col, Empty, Flex, List, Row, Segmented, Select, Spin, Tabs, Typography } from 'antd';
 import { useUnit } from 'effector-react';
 import { useState } from 'react';
 
@@ -12,6 +12,8 @@ import type { ApplyResult } from '../lib/apply';
 import type { ManifestGroup } from '../lib/manifest';
 import { factory, type CardFilter } from '../model';
 import { ImportCard } from './import-card';
+import { RateInput } from './rate-input';
+import { Reprice } from './reprice';
 
 type Model = ReturnType<typeof factory>;
 
@@ -35,7 +37,7 @@ const matchesFilter = (filter: CardFilter, group: ManifestGroup, result: ApplyRe
     case 'warnings':
       return open && group.warnings.length > 0;
     case 'noPrice':
-      return open && !group.excelRows.some((row) => row.retailUsd !== null);
+      return open && !group.excelRows.some((row) => row.wholesaleUsd !== null);
     case 'error':
       return result?.status === 'error';
     case 'done':
@@ -74,17 +76,7 @@ const Toolbar = ({ model }: { model: Model }) => {
         />
       </Col>
       <Col xs={12} lg={4}>
-        <InputNumber
-          style={{ width: '100%' }}
-          min={1}
-          precision={0}
-          prefix="1 $ ="
-          suffix="сум"
-          placeholder="курс"
-          value={rate}
-          status={rate ? undefined : 'error'}
-          onChange={(value) => model.rateChanged(value === null ? null : Number(value))}
-        />
+        <RateInput value={rate} onChange={model.rateChanged} />
       </Col>
       <Col xs={12} lg={4}>
         <Select
@@ -149,7 +141,7 @@ const Toolbar = ({ model }: { model: Model }) => {
   );
 };
 
-const Page = ({ model }: LazyPageProps<Model>) => {
+const Cards = ({ model }: { model: Model }) => {
   const [
     batches,
     batch,
@@ -252,6 +244,15 @@ const Page = ({ model }: LazyPageProps<Model>) => {
     </Flex>
   );
 };
+
+const Page = ({ model }: LazyPageProps<Model>) => (
+  <Tabs
+    items={[
+      { key: 'cards', label: 'Карточки партии', children: <Cards model={model} /> },
+      { key: 'reprice', label: 'Опт → себестоимость', children: <Reprice model={model} /> },
+    ]}
+  />
+);
 
 export const component = withTitle(Page, 'Импорт каталога');
 export const createModel = factory;

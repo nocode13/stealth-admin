@@ -46,6 +46,12 @@ const upsert = <T extends { id: string }>(items: T[], item: T) =>
     ? items.map((existing) => (existing.id === item.id ? item : existing))
     : [...items, item];
 
+/** Подменяет в снимке одну позицию — после переоценки строка сразу видит новую себестоимость. */
+export const replaceListing = (system: SystemData, listing: Listing): SystemData => ({
+  ...system,
+  listings: upsert(system.listings, listing),
+});
+
 /** Подменяет в снимке то, что вернул approve: соседние карточки сразу видят новую позицию и каталог. */
 export const patchSystem = (system: SystemData, output: ApplyOutput): SystemData => ({
   ...system,

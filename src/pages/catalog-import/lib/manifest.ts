@@ -17,6 +17,7 @@ export type ExcelRow = {
   warehouse: string | null;
   name: string;
   stock: number | null;
+  /** `null` — опта в прайсе нет (0 или пусто). От него считается себестоимость. */
   wholesaleUsd: number | null;
   /** `null` — розницы в прайсе нет (0 или пусто). */
   retailUsd: number | null;
@@ -36,7 +37,7 @@ export type ManifestGroup = {
   caption: string;
   code: string | null;
   codeSources: { caption: string | null; label: string | null };
-  /** Строки прайса по коду; первыми — с розницей. */
+  /** Строки прайса по коду; первыми — с оптом. */
   excelRows: ExcelRow[];
   excelConflict: boolean;
   variant: ManifestVariant;
@@ -103,7 +104,7 @@ export type Manifest = {
   plants: Record<string, ManifestPlant>;
 };
 
-const getJson = async <T>(path: string): Promise<T> => {
+export const getJson = async <T>(path: string): Promise<T> => {
   const response = await fetch(path, { cache: 'no-store' });
   if (!response.ok) throw new Error(`Не удалось загрузить ${path}: ${response.status}`);
   return (await response.json()) as T;

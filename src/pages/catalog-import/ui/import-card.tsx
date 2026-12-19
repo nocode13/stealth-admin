@@ -580,9 +580,9 @@ export const ImportCard = ({
                   status={draft.costPriceSum ? undefined : 'error'}
                   onChange={(value) => onChange({ costPriceSum: value === null ? null : Number(value) })}
                 />
-                {draft.excelRow?.retailUsd != null && (
+                {draft.excelRow?.wholesaleUsd != null && (
                   <Typography.Text type="secondary">
-                    розница {usd(draft.excelRow.retailUsd)} × {rate ?? '?'}
+                    опт {usd(draft.excelRow.wholesaleUsd)} × {rate ?? '?'}
                   </Typography.Text>
                 )}
                 {overrides.costPriceSum !== undefined && (

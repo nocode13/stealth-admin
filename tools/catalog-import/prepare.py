@@ -255,8 +255,8 @@ def resolve_entry(entry: dict, extracted: dict | Exception | None, price: dict[s
         warnings.append(f"Кода {code} нет в прайсе")
     if conflict:
         warnings.append("Строки прайса по коду расходятся — выбери нужную")
-    if rows and rows[0]["retailUsd"] is None:
-        warnings.append("В прайсе нет розничной цены — введи себестоимость вручную")
+    if rows and rows[0]["wholesaleUsd"] is None:
+        warnings.append("В прайсе нет оптовой цены — введи себестоимость вручную")
     entry["excelRows"], entry["excelConflict"] = rows, conflict
 
     # --- вариант: прайс → подпись → бирка

@@ -134,9 +134,9 @@ export const guessCategory = (
   return best ? { categoryId: best.categoryId, subcategoryId: best.subcategoryId } : null;
 };
 
-/** Себестоимость в сумах = розница из прайса (USD) × курс, до целого сума. */
-export const costFromRetail = (retailUsd: number | null, rate: number | null) =>
-  retailUsd && rate ? Math.round(retailUsd * rate) : null;
+/** Себестоимость в сумах = опт из прайса (USD) × курс, до целого сума. */
+export const costFromUsd = (usd: number | null, rate: number | null) =>
+  usd && rate ? Math.round(usd * rate) : null;
 
 /** Подсказка «≈ розница» по базовой ступени — без округления, формулу цены считает бэкенд. */
 export const approxRetailTiyin = (costTiyin: number, tiers: MarkupTier[]) => {
@@ -145,6 +145,6 @@ export const approxRetailTiyin = (costTiyin: number, tiers: MarkupTier[]) => {
 };
 
 export const defaultExcelRowIndex = (group: ManifestGroup) => {
-  const index = group.excelRows.findIndex((row) => row.retailUsd !== null);
+  const index = group.excelRows.findIndex((row) => row.wholesaleUsd !== null);
   return index === -1 ? 0 : index;
 };
