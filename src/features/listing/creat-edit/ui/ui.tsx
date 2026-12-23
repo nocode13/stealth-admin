@@ -121,6 +121,15 @@ export const ListingModal = () => {
         {/* Код продавца — необязательный, для быстрого поиска в таблице. Уникален у
             продавца: дубль бэкенд отвергнет 409. */}
         <TextField control={form.control} name="sku" label="Код" placeholder="Необязательно, например R-60" />
+        {/* Slug — адрес карточки app.egen.uz/l/<slug>. Пустой при создании бэкенд
+            сгенерирует; менять у живого листинга стоит осторожно: старые /l/<slug>
+            перестанут открываться (ссылки /l/<артикул> продолжат работать). */}
+        <TextField
+          control={form.control}
+          name="slug"
+          label="Адрес карточки (slug)"
+          placeholder="Пусто — сгенерируется из названия, например monstera-60cm-10001"
+        />
         <NumberField
           control={form.control}
           name="costPrice"
