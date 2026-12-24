@@ -259,6 +259,8 @@ export type Listing = ListingVariant & {
   id: string;
   /** Артикул: показывается как «#10001», идёт в короткую ссылку app.egen.uz/l/<code>. */
   code: number;
+  /** Человекочитаемый URL карточки: app.egen.uz/l/<slug>. */
+  slug: string;
   /** Код продавца (ручной, для поиска); `null` — не задан. */
   sku: string | null;
   sellerId: string;
@@ -289,6 +291,8 @@ export interface ListingPayload {
   catalogItemId: string;
   /** Код продавца; `null` — снять (в PATCH `undefined` = не менять). Уникален у продавца. */
   sku?: string | null;
+  /** Slug карточки; `undefined` — при создании сгенерировать, в PATCH не менять. */
+  slug?: string;
   /** Себестоимость в тиинах (1 сум = 100 тиинов). Розницу считает бэкенд. */
   costPrice: number;
   stock: number;
